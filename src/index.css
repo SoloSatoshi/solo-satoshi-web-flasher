@@ -1,0 +1,51 @@
+/*
+ * Solo Satoshi Web Flasher
+ * Copyright (C) 2026 Solo Satoshi LLC
+ * SPDX-License-Identifier: GPL-3.0-only
+ * See NOTICE.md for upstream attribution.
+ */
+
+@font-face {
+  font-family: 'Manrope Variable';
+  src: url('/fonts/manrope-latin-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Newsreader Variable';
+  src: url('/fonts/newsreader-latin-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  font-family: 'Manrope Variable', sans-serif;
+  color: #211820;
+  background: #f3efe6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ink: #211820;
+  --ink-soft: #51434f;
+  --muted: #756875;
+  --cream: #f3efe6;
+  --paper: #fffdf8;
+  --paper-soft: #f8f5ee;
+  --plum: #35163f;
+  --plum-soft: #74285f;
+  --magenta: #9b1f70;
+  --miami-marmalade: #f7931a;
+  --line: #d8d3c8;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html.restoring-scroll { scroll-behavior: auto; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, select, input { font: inherit; }
+a { color: inherit; transition: color .2s ease; }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid rgba(247, 147, 26, .58); outline-offset: 3px; }
+::selection { color: #fff; background: var(--plum-soft); }

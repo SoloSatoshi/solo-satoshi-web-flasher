@@ -1,0 +1,84 @@
+Avalon Nano 3S • Mujina v5.3.0
+Firmware source and license information
+=======================================
+
+IxTechCrypto publishes Mujina under the GNU General Public License,
+version 3 or later. The USB image contains other software and data with
+their own licenses. The project archive contains the tagged Mujina source.
+It does not include every component of the complete USB image.
+
+Release and image checksums
+https://github.com/IxTechCrypto/mujina/releases/tag/v5.3.0
+
+Mujina project source at a2149169b7d77af02997cc71d6029d542756d39f
+https://firmware.solosatoshi.com/mujina/nano-3s/v5.3.0/72af3d32a517191dd2fdaf35e508793090caff073a8206c7af3ec0251568a3f3/mujina-a2149169b7d77af02997cc71d6029d542756d39f-source.tar.gz
+
+USB image SHA-256
+72af3d32a517191dd2fdaf35e508793090caff073a8206c7af3ec0251568a3f3
+
+Project archive SHA-256
+2a798699e4d49263463f026884211ee1c2539843320000b7b4ebe6d5679ce85e
+
+Licenses and notices
+--------------------
+GNU General Public License, version 3
+https://flash.solosatoshi.com/licenses/GPL-3.0.txt
+
+GNU General Public License, version 2
+https://flash.solosatoshi.com/licenses/GPL-2.0.txt
+
+System, web and display components
+https://flash.solosatoshi.com/licenses/Mujina-5.3.0-Components.txt
+
+Rust libraries, LVGL, LVGL drivers and lvgl-sys
+https://flash.solosatoshi.com/licenses/Mujina-5.3.0-Rust.txt
+
+System software
+---------------
+The image contains U-Boot 2022.10, Linux 5.10.4 and a Buildroot
+2021.02-git filesystem with BusyBox 1.33.0. The following source
+references cover the named upstream projects. They do not identify
+the exact vendor patches or build configuration for this image.
+
+https://github.com/kendryte/k230_sdk/tree/v1.6/src/little/uboot
+https://github.com/kendryte/k230_sdk/tree/v1.6/src/little/linux
+https://github.com/kendryte/k230_sdk/tree/v1.6/src/little/buildroot-ext
+https://busybox.net/downloads/busybox-1.33.0.tar.bz2
+
+Mujina's packaging tools and RTOS source
+https://github.com/IxTechCrypto/mujina/tree/v5.3.0/rtos_core
+https://github.com/IxTechCrypto/mujina/blob/v5.3.0/build_v5_release.py
+
+Related Nano 3S source
+----------------------
+Canaan publishes the Nano 3S network service separately. This reference
+covers only the network service. It does not establish which files, if
+any, are in the Mujina image.
+https://github.com/Canaan-Creative/Avalon_Nano3s/tree/04c84d312a4e38c1efa437b086bbcb297749e77a
+
+Game engine and data
+--------------------
+The Nano port uses DoomGeneric. The linked project describes its sound
+patches. The stock DoomGeneric tree does not contain those changes.
+
+Nano port and build script
+https://github.com/IxTechCrypto/mujina/tree/v5.3.0/nano3s_doom
+https://github.com/IxTechCrypto/mujina/blob/v5.3.0/nano3s_doom/build.sh
+
+DoomGeneric upstream source and license (reference revision)
+https://github.com/ozkl/doomgeneric/tree/e257a09527062bfb986b6e5e0780839b6cbd5b71/doomgeneric
+https://github.com/ozkl/doomgeneric/blob/e257a09527062bfb986b6e5e0780839b6cbd5b71/LICENSE
+
+DOOM1.WAD is id Software's shareware game data. The game engine and
+Mujina licenses do not grant rights to that data. The Nano port's README
+identifies the original archive and the game data checksum.
+
+https://github.com/IxTechCrypto/mujina/blob/v5.3.0/nano3s_doom/README.md
+
+USB tools
+---------
+The browser downloads the K230 USB loaders separately from their
+publishers. The host tool notices are available here.
+
+https://flash.solosatoshi.com/licenses/MIT-k230-flash-py.txt
+https://flash.solosatoshi.com/licenses/BSD-2-Clause-k230-flash.txt
