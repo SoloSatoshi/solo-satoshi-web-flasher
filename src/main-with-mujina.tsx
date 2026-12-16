@@ -15,6 +15,6 @@ import MujinaTool, { MujinaTutorial } from './features/MujinaTool'
 
 void i18nReady.then(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App additionalTool={{ label: 'Nano 3S', badge: 'Nano 3S firmware', Panel: MujinaTool, Tutorial: MujinaTutorial, Icon: Usb }} />
+    <App additionalTool={{ label: 'Mujina', badge: 'Nano 3S firmware', Panel: MujinaTool, Tutorial: MujinaTutorial, Icon: Usb }} />
   </StrictMode>,
 ))

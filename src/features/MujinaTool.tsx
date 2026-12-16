@@ -414,12 +414,11 @@ function NanoSteps({ onBusyChange,operation,selected }: { onBusyChange: (busy: b
 
   return <div>
     <header>
-      {operation === 'install' && <div className="nano-release"><strong>IxTech Mujina {release.tag}</strong>
+      {operation === 'install' && <div className="nano-release"><strong>IxOS powered by Mujina</strong>
         <span role="status">{firmware ? 'Verified release' : firmwareError || (downloadProgress === 100 ? 'Verifying firmware…' : `Loading firmware… ${downloadProgress}%`)}</span>
         <a href={release.releaseUrl} target="_blank" rel="noopener noreferrer">Release notes</a>
         <a href={release.sourceArchiveUrl} target="_blank" rel="noopener noreferrer">Project source</a>
         <a href="./licenses/Mujina-5.3.0.txt" target="_blank" rel="noopener noreferrer">Firmware licenses</a>
-        <p>This image was released as Mujina {release.tag} by IxTech. IxTech now calls its fork of <a href="https://github.com/256foundation/mujina" target="_blank" rel="noopener noreferrer">Mujina</a> <a href="https://github.com/IxTechCrypto/ixtech-web-flasher" target="_blank" rel="noopener noreferrer">ixOS</a>. The Nano port builds on <a href="https://github.com/aadhi1014/nano-mujina" target="_blank" rel="noopener noreferrer">Aadhi’s Nano 3S work</a>.</p>
         <div className="nano-digest"><span>Image SHA-256</span><code>{release.imageSha256}</code></div>
         {firmwareError && <>
           <p className="custom-file-error" role="alert">{firmwareError}</p>
