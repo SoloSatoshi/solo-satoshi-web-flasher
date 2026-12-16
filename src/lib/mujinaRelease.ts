@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-import { fetchFirmwareResource, loadManifest, sha256 } from './firmware'
+import { fetchImage, loadManifest, sha256 } from './firmware'
 
 const repository = 'https://github.com/IxTechCrypto/mujina'
 const origin = 'https://firmware.solosatoshi.com'
@@ -31,21 +31,9 @@ export async function currentNanoRelease(signal: AbortSignal) {
 }
 
 export async function downloadNano3sRelease(signal: AbortSignal, onProgress: (progress: number) => void, release = nano3sRelease) {
-  const options: RequestInit = {
-    signal, credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', cache: 'force-cache',
-  }
-  // Older mirrors may carry only the original image. Verification always uses the unpacked bytes.
-  const packed = typeof DecompressionStream === 'function'
-    ? await fetchFirmwareResource(release.mirrorUrl + '.gz', options).catch((error) => {
-        if (signal.aborted) throw error
-        return null
-      })
-    : null
-  const compressed = packed?.status === 200 && packed.body
-  const response = compressed ? packed : await fetchFirmwareResource(release.mirrorUrl, options)
+  const response = await fetchImage(release.mirrorUrl, signal)
   if (!response.ok || !response.body) throw new Error('The firmware download is unavailable.')
-  const stream = compressed ? response.body.pipeThrough(new DecompressionStream('gzip')) : response.body
-  const reader = stream.getReader()
+  const reader = response.body.getReader()
   let lastProgress = -1
   const chunks: BlobPart[] = []
   let received = 0

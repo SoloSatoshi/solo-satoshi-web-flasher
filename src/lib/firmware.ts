@@ -208,6 +208,25 @@ export async function fetchFirmwareResource(url: string, options: RequestInit) {
   }
 }
 
+// Only firmware images use sidecars. The signed size and digest always refer to uncompressed bytes.
+export async function fetchImage(url: string, signal: AbortSignal): Promise<Response> {
+  const options: RequestInit = {
+    signal, credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', cache: 'force-cache',
+  }
+  if (typeof DecompressionStream === 'function') {
+    const packed = await fetchFirmwareResource(url + '.gz', options).catch((error) => {
+      if (signal.aborted) throw error
+      return null
+    })
+    if (packed?.redirected) throw new Error('Firmware redirects are not allowed.')
+    if (packed?.status === 200 && packed.body) {
+      return new Response(packed.body.pipeThrough(new DecompressionStream('gzip')))
+    }
+  }
+  // Older mirrors and browsers can still use the original image.
+  return fetchFirmwareResource(url, options)
+}
+
 export async function loadManifest(signal?: AbortSignal): Promise<{ manifest: FirmwareManifest; fallback: boolean }> {
   const configuredUrl = import.meta.env.VITE_FIRMWARE_MANIFEST_URL as string | undefined
   const remoteUrl = configuredUrl || 'https://firmware.solosatoshi.com/firmware-index.json'
@@ -237,10 +256,9 @@ async function fetchAndVerify(image: FirmwareImage, onProgress: (progress: numbe
   // serves them as immutable. The SHA-256 check below still authenticates bytes
   // returned from either the network or the browser's HTTP cache.
   if (!isApprovedFirmwareUrl(image.downloadUrl)) throw new Error('Firmware download origin is not approved.')
-  const response = await fetchFirmwareResource(image.downloadUrl, { redirect: 'error', cache: 'force-cache', signal: AbortSignal.timeout(FIRMWARE_TIMEOUT_MS) })
+  const response = await fetchImage(image.downloadUrl, AbortSignal.timeout(FIRMWARE_TIMEOUT_MS))
   if (response.redirected) throw new Error('Firmware redirects are not allowed.')
   if (!response.ok) throw new Error(`Firmware download failed (${response.status}).`)
-  const contentLength = Number(response.headers.get('content-length'))
   let bytes: Uint8Array
   if (response.body) {
     const reader = response.body.getReader()
@@ -256,7 +274,7 @@ async function fetchAndVerify(image: FirmwareImage, onProgress: (progress: numbe
           throw new Error('Firmware size check failed. Download exceeds the verified image size.')
         }
         chunks.push(value)
-        onProgress(Math.min(100, Math.round((received / (contentLength || image.size)) * 100)))
+        onProgress(Math.min(100, Math.round((received / image.size) * 100)))
       }
     } finally {
       reader.releaseLock()
