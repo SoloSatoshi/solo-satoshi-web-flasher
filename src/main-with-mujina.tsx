@@ -21,6 +21,6 @@ function MujinaMark() {
 
 void i18nReady.then(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App additionalTool={{ label: 'Mujina', badge: 'Nano 3S firmware', Panel: MujinaTool, Tutorial: MujinaTutorial, Icon: MujinaMark }} />
+    <App additionalTool={{ label: 'Mujina', Panel: MujinaTool, Tutorial: MujinaTutorial, Icon: MujinaMark }} />
   </StrictMode>,
 ))

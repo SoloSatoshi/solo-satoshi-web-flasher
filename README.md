@@ -13,11 +13,11 @@ Use an up-to-date version of Chrome or Edge on a computer, a USB **data** cable 
 
 | Hardware | Tab | What to select |
 | --- | --- | --- |
-| Bitaxe, BitForge, NerdAxe or NerdNOS | **Verified releases** | Match the exact model and printed board revision. USB selection alone cannot identify the board. |
-| Bitaxe Turbo Touch display | **Verified releases** | Choose **Bitaxe**, then **Turbo Touch (Screen Only)**. The Bitaxe GT miner inside the unit uses separate firmware. |
+| Bitaxe, BitForge, NerdAxe or NerdNOS | **Esp Miners** | Match the exact model and printed board revision. USB selection alone cannot identify the board. |
+| Bitaxe Turbo Touch display | **Esp Miners** | Choose **Bitaxe**, then **Turbo Touch (Screen Only)**. The Bitaxe GT miner inside the unit uses separate firmware. |
 | Avalon Nano 3S | **Mujina** | **IxOS powered by Mujina**, using the [v5.3.0 release](https://github.com/IxTechCrypto/mujina/releases/tag/v5.3.0) for Nano 3S. |
 | Local Nano 3S build | **Flash a local file** in **Mujina** | A full USB image (`.kdimg`). OTA packages and raw backups are incompatible with this option. |
-| Local ESP32-S3 build | **Advanced** | A merged `.bin` for address `0x0`. This overwrites settings. |
+| Local ESP32-S3 build | **Custom ESP** | A merged `.bin` for address `0x0`. This overwrites settings. |
 
 ## Build from source
 
@@ -101,7 +101,7 @@ If the backup cannot be read or verified, stop before installation. Keep the err
 
 ## Install a verified ESP release
 
-1. Connect the device with a USB data cable. Open **Verified releases**, choose **Connect** and approve the USB serial port.
+1. Connect the device with a USB data cable. Open **Esp Miners**, choose **Connect** and approve the USB serial port.
 2. Choose the family and release channel. Confirm the model and board, then choose the firmware. Depending on hardware support, the list can include up to six stable releases and a newer prerelease.
 3. Check the settings option. **Preserve miner settings** is off by default. When enabled, the flasher skips the settings partition identified in the firmware image. Save your configuration separately before changing firmware.
 4. Choose **Start Flashing**. Wait for verification and restart. Choose **Flash another miner** to begin a new selection.

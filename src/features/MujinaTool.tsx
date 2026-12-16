@@ -58,8 +58,7 @@ export function MujinaTutorial() {
   )
 }
 
-export default function MujinaTool({ onBusyChange }: { onBusyChange: (busy: boolean) => void }) {
-  const [localOpen,setLocalOpen] = useState(false)
+export default function MujinaTool({ onBusyChange, localOpen, onLocalChange }: { localOpen: boolean; onLocalChange: (local: boolean) => void; onBusyChange: (busy: boolean) => void }) {
   const [selection,setSelection] = useState<NanoLocalImage | null>(null)
   const [checking,setChecking] = useState(false)
   const [fileError,setFileError] = useState('')
@@ -84,7 +83,7 @@ export default function MujinaTool({ onBusyChange }: { onBusyChange: (busy: bool
     {!localOpen && <NanoSteps operation="install" onBusyChange={setBusy} />}
     <section className="nano-recovery"><h4>Flash a local file</h4>
       <p>Install your own Nano 3S firmware image (.kdimg){restoreAvailable ? ' or restore this miner’s original factory backup (.bin)' : ''}.</p>
-      <button type="button" className="connect-button" aria-expanded={localOpen} disabled={busy || checking} onClick={() => {setLocalOpen(!localOpen);setSelection(null);setFileError('')}}>{localOpen ? 'Back to the listed release' : 'Open local file installer'}</button>
+      <button type="button" className="connect-button" aria-expanded={localOpen} disabled={busy || checking} onClick={() => {onLocalChange(!localOpen);setSelection(null);setFileError('')}}>{localOpen ? 'Back to the listed release' : 'Open local file installer'}</button>
       {localOpen && <div className="nano-action"><label>Select a Nano 3S file
         <input type="file" accept={restoreAvailable ? '.kdimg,.bin' : '.kdimg'} disabled={busy || checking} onChange={event => void chooseFile(event.target.files?.[0])} /></label>
         {checking && <span role="status">Checking file and partition checksums…</span>}

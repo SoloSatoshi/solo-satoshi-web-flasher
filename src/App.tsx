@@ -30,10 +30,9 @@ import type { FirmwareFamily, FirmwareImage, FirmwareManifest, FlashStatus, Rele
 type FlasherTool = 'verified' | 'custom' | 'additional'
 type AdditionalTool = {
   label: string
-  Panel: ComponentType<{ onBusyChange: (busy: boolean) => void }>
+  Panel: ComponentType<{ localOpen: boolean; onLocalChange: (local: boolean) => void; onBusyChange: (busy: boolean) => void }>
   Tutorial: ComponentType
   Icon: ComponentType
-  badge: string
 }
 const naja1202: FirmwareImage = {
   id: 'naja-1202-3d4f0115', family: 'bitaxe', channel: 'beta', model: 'Naja Duo', board: '1202',
@@ -132,6 +131,8 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
     if (savedTool === 'additional' && additionalTool) return 'additional'
     return savedTool === 'custom' ? 'custom' : 'verified'
   })
+  const [additionalLocal, setAdditionalLocal] = useState(false)
+  const localMode = activeTool === 'custom' || (activeTool === 'additional' && additionalLocal)
   const [additionalBusy, setAdditionalBusy] = useState(false)
   const [activeFlashSource, setActiveFlashSource] = useState<FlashSource | null>(null)
   const [customFirmware, setCustomFirmware] = useState<LocalFirmware | null>(null)
@@ -401,6 +402,7 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
 
   function selectTool(tool: FlasherTool) {
     if (isBusy || operationRef.current !== 'idle') return
+    if (tool !== 'additional') setAdditionalLocal(false)
     setActiveTool(tool)
     setActiveFlashSource(null)
     setLogs([])
@@ -712,8 +714,8 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
               <h2 id="installer-title">{copy('installerTitle')}</h2>
             </div>
             <div className="verified-mark">
-              {activeTool === 'additional' && additionalTool ? <additionalTool.Icon /> : activeTool === 'verified' ? <ShieldCheck size={17} /> : <FileUp size={17} />}
-              <span>{activeTool === 'additional' && additionalTool ? additionalTool.badge : activeTool === 'verified' ? (communityBoard ? 'SHA-256' : copy('verifiedFiles')) : copy('customLocalBadge')}</span>
+              {localMode ? <FileUp size={17} /> : <ShieldCheck size={17} />}
+              <span>{localMode ? copy('customLocalBadge') : activeTool === 'verified' && communityBoard ? 'SHA-256' : copy('verifiedFiles')}</span>
             </div>
           </div>
 
@@ -908,7 +910,7 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
             </div>
           </section> : <div id="tool-panel-custom" role="tabpanel" aria-labelledby="tool-tab-custom" hidden />}
           {additionalTool && (activeTool === 'additional'
-            ? <additionalTool.Panel onBusyChange={setAdditionalBusy} />
+            ? <additionalTool.Panel localOpen={additionalLocal} onLocalChange={setAdditionalLocal} onBusyChange={setAdditionalBusy} />
             : <div id="tool-panel-additional" role="tabpanel" aria-labelledby="tool-tab-additional" hidden />)}
           </>)}
           {additionalTool && activeTool === 'additional' && <additionalTool.Tutorial />}

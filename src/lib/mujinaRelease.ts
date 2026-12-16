@@ -31,14 +31,22 @@ export async function currentNanoRelease(signal: AbortSignal) {
 }
 
 export async function downloadNano3sRelease(signal: AbortSignal, onProgress: (progress: number) => void, release = nano3sRelease) {
-  const response = await fetchFirmwareResource(release.mirrorUrl, {
-    signal,
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    redirect: 'error',
-  })
+  const options: RequestInit = {
+    signal, credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', cache: 'force-cache',
+  }
+  // Older mirrors may carry only the original image. Verification always uses the unpacked bytes.
+  const packed = typeof DecompressionStream === 'function'
+    ? await fetchFirmwareResource(release.mirrorUrl + '.gz', options).catch((error) => {
+        if (signal.aborted) throw error
+        return null
+      })
+    : null
+  const compressed = packed?.status === 200 && packed.body
+  const response = compressed ? packed : await fetchFirmwareResource(release.mirrorUrl, options)
   if (!response.ok || !response.body) throw new Error('The firmware download is unavailable.')
-  const reader = response.body.getReader()
+  const stream = compressed ? response.body.pipeThrough(new DecompressionStream('gzip')) : response.body
+  const reader = stream.getReader()
+  let lastProgress = -1
   const chunks: BlobPart[] = []
   let received = 0
   try {
@@ -48,7 +56,11 @@ export async function downloadNano3sRelease(signal: AbortSignal, onProgress: (pr
       received += value.byteLength
       if (received > release.imageSize) throw new Error('The firmware download exceeded its expected size.')
       chunks.push(value as Uint8Array<ArrayBuffer>)
-      onProgress(Math.floor(received * 100 / release.imageSize))
+      const progress = Math.floor(received * 100 / release.imageSize)
+      if (progress !== lastProgress) {
+        lastProgress = progress
+        onProgress(progress)
+      }
     }
   } finally {
     await reader.cancel().catch(() => {})
