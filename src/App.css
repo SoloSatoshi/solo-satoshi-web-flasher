@@ -65,9 +65,17 @@ main { position: relative; z-index: 1; width: min(1120px, calc(100% - 48px)); ma
 .compatibility-icon { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgba(213, 27, 139, .48); border-radius: 50%; color: var(--magenta); background: #f8e8f2; }
 .compatibility-copy h3 { max-width: 720px; margin: 0 0 13px; color: var(--ink); font-family: 'Newsreader Variable', Georgia, serif; font-size: clamp(34px, 4vw, 48px); font-weight: 550; line-height: 1.04; letter-spacing: -.04em; }
 .compatibility-copy p { max-width: 720px; margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.75; }
-.browser-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-.browser-links a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border: 1px solid rgba(53, 22, 63, .24); border-radius: 9px; color: var(--plum); background: rgba(255, 253, 248, .72); box-shadow: 0 8px 22px rgba(74, 33, 65, .06); text-decoration: none; font-size: 12px; font-weight: 750; transition: color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
-.browser-links a:hover { color: var(--miami-marmalade); border-color: rgba(247, 147, 26, .62); box-shadow: 0 12px 28px rgba(74, 33, 65, .11); transform: translateY(-2px); }
+.browser-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 12px; }
+.browser-links :is(a, button), .browser-downloads a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-weight: 750; overflow-wrap: anywhere; }
+.browser-links :is(a, button) { justify-content: center; padding: 9px 16px; border: 1px solid var(--plum); border-radius: 9px; color: white; background: var(--plum); text-decoration: none; font-size: 14px; cursor: pointer; }
+.browser-links a + button { background: var(--paper); color: var(--plum); border-color: var(--line); }
+.browser-links :is(a, button):hover { color: white; background: var(--magenta); border-color: var(--magenta); }
+.browser-links svg, .browser-downloads svg { flex-shrink: 0; }
+.compatibility-copy .browser-help, .browser-downloads { font-size: 14px; color: var(--ink-soft); }
+.browser-url { display: block; width: min(100%, 520px); margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 6px; }
+.browser-downloads { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line); }
+.browser-downloads a { color: var(--magenta); text-underline-offset: 3px; }
+.browser-downloads a:hover { color: var(--plum); }
 .hero { min-height: 550px; padding: 68px 0 76px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: center; gap: 48px; }
 .hero-copy { animation: enter-up .7s cubic-bezier(.22, 1, .36, 1) both; }
 .hero h1 { max-width: 780px; margin: 0 0 25px; color: var(--ink); font-family: 'Newsreader Variable', Georgia, serif; font-size: clamp(52px, 5vw, 64px); font-weight: 530; line-height: 1.02; letter-spacing: -.05em; }
@@ -377,7 +385,7 @@ select:disabled { color: #716970; border-color: #d8d1d6; background: #ebe7e9; cu
   .compatibility-copy h3 { font-size: clamp(31px, 9vw, 40px); overflow-wrap: break-word; }
   .compatibility-copy p { font-size: 14px; line-height: 1.65; }
   .browser-links { display: grid; grid-template-columns: 1fr; }
-  .browser-links a { justify-content: space-between; }
+  .browser-downloads { flex-direction: column; align-items: flex-start; padding-top: 18px; }
   .brand { min-width: 0; white-space: nowrap; }
   .brand-name { font-size: 11px; }
   .hero { min-height: 0; padding: 72px 0 78px; }

@@ -34,3 +34,18 @@ export function supportsWebSerial(): boolean {
     maxTouchPoints: navigator.maxTouchPoints,
   })
 }
+
+// Keep self-hosted builds on their own origin. Never forward arbitrary query
+// parameters, credentials or fragments to an external application.
+export function flasherLink(page: URL): string {
+  const target = new URL(page.origin)
+  target.pathname = page.pathname
+  const tool = page.searchParams.get('tool')
+  if (tool === 'mujina' || tool === '1202') target.searchParams.set('tool', tool)
+  target.hash = 'installer'
+  return target.href
+}
+
+export function supportsBrowserLinks(userAgent: string): boolean {
+  return /Windows NT|Macintosh/i.test(userAgent) && !isMobileFlashingDevice(userAgent)
+}

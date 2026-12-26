@@ -72,7 +72,15 @@
   "errors": {
     "browserCompatibility": {
       "title": "Eroare de Compatibilitate Browser",
-      "description": "Această aplicație necesită un browser bazat pe Chromium (precum Google Chrome, Microsoft Edge, sau Brave) pentru a funcționa corect. Te rugăm să treci la un browser compatibil și să încerci din nou."
+      "description": "Instalarea prin USB necesită Web Serial. Folosește o versiune actualizată de Chrome, Edge sau Brave pentru desktop.",
+      "open": "Deschide în {{browser}}",
+      "copy": "Copiază linkul",
+      "copied": "Link copiat. Lipește-l în bara de adrese a browserului.",
+      "manual": "Selectează linkul și copiază-l manual.",
+      "fallback": "Folosești Brave sau nu s-a deschis nimic? Copiază linkul și lipește-l în browser.",
+      "paste": "Copiază linkul și lipește-l în bara de adrese a unui browser compatibil.",
+      "need": "Ai nevoie de un browser?",
+      "download": "Descarcă {{browser}}"
     },
     "mobileCompatibility": {
       "title": "Este necesar un computer",

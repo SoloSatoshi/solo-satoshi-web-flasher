@@ -72,7 +72,15 @@
   "errors": {
     "browserCompatibility": {
       "title": "Browser-Kompatibilitätsfehler",
-      "description": "Diese Anwendung benötigt einen Chromium-basierten Browser (wie Google Chrome, Microsoft Edge oder Brave), um ordnungsgemäß zu funktionieren. Bitte wechseln Sie zu einem kompatiblen Browser und versuchen Sie es erneut."
+      "description": "Zum Flashen über USB ist Web Serial erforderlich. Verwende eine aktuelle Desktopversion von Chrome, Edge oder Brave.",
+      "open": "In {{browser}} öffnen",
+      "copy": "Flasher-Link kopieren",
+      "copied": "Link kopiert. Füge ihn in die Adressleiste deines Browsers ein.",
+      "manual": "Markiere diesen Link und kopiere ihn manuell.",
+      "fallback": "Du nutzt Brave oder es öffnet sich nichts? Kopiere den Flasher-Link und füge ihn in deinen Browser ein.",
+      "paste": "Kopiere den Link und füge ihn in die Adressleiste eines unterstützten Browsers ein.",
+      "need": "Browser benötigt?",
+      "download": "{{browser}} herunterladen"
     },
     "mobileCompatibility": {
       "title": "Desktop-Computer erforderlich",

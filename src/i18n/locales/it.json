@@ -72,7 +72,15 @@
   "errors": {
     "browserCompatibility": {
       "title": "Errore di compatibilit del browser",
-      "description": "Questa applicazione richiede un browser basato su Chromium (come Google Chrome, Microsoft Edge o Brave) per funzionare correttamente. Passa a un browser compatibile e riprova."
+      "description": "Per installare il firmware via USB serve Web Serial. Usa una versione desktop aggiornata di Chrome, Edge o Brave.",
+      "open": "Apri in {{browser}}",
+      "copy": "Copia link del flasher",
+      "copied": "Link copiato. Incollalo nella barra degli indirizzi del browser.",
+      "manual": "Seleziona il link e copialo manualmente.",
+      "fallback": "Usi Brave o non si apre nulla? Copia il link del flasher e incollalo nel browser.",
+      "paste": "Copia il link e incollalo nella barra degli indirizzi di un browser compatibile.",
+      "need": "Ti serve un browser?",
+      "download": "Scarica {{browser}}"
     },
     "mobileCompatibility": {
       "title": "È necessario un computer",

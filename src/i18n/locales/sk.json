@@ -72,7 +72,15 @@
   "errors": {
     "browserCompatibility": {
       "title": "Chyba kompatibility prehliadača",
-      "description": "Táto aplikácia vyžaduje prehliadač založený na technológií Chromium (napríklad Google Chrome, Microsoft Edge alebo Brave) pre správne fungovanie. Prosím, prejdite na kompatibilný prehliadač a skúste to znova."
+      "description": "Nahrávanie cez USB vyžaduje Web Serial. Použite aktuálnu verziu prehliadača Chrome, Edge alebo Brave pre počítače.",
+      "open": "Otvoriť v prehliadači {{browser}}",
+      "copy": "Kopírovať odkaz",
+      "copied": "Odkaz sa skopíroval. Vložte ho do panela s adresou v prehliadači.",
+      "manual": "Označte odkaz a skopírujte ho ručne.",
+      "fallback": "Používate Brave alebo sa nič neotvorilo? Skopírujte odkaz a vložte ho do prehliadača.",
+      "paste": "Skopírujte odkaz a vložte ho do panela s adresou v podporovanom prehliadači.",
+      "need": "Potrebujete prehliadač?",
+      "download": "Stiahnuť {{browser}}"
     },
     "mobileCompatibility": {
       "title": "Vyžaduje sa počítač",

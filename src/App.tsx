@@ -14,6 +14,7 @@ import './App.css'
 import { FlashProgress } from './FlashProgress'
 import { createFlashLog, isDiagnosticOrigin, downloadProgress, installProgress, POST_FLASH_PROGRESS } from './lib/flashProgress'
 import type { FlashOperation } from './lib/flasher'
+import BrowserLinks from './components/BrowserLinks'
 import HeroBolt from './components/HeroBolt'
 import LanguageSelector from './components/LanguageSelector'
 import AnalyticsPreferences from './components/AnalyticsPreferences'
@@ -725,11 +726,7 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
               <div className="compatibility-copy">
                 <h3 id="compatibility-title">{t(`errors.${mobileDevice ? 'mobileCompatibility' : 'browserCompatibility'}.title`)}</h3>
                 <p>{t(`errors.${mobileDevice ? 'mobileCompatibility' : 'browserCompatibility'}.description`)}</p>
-                {!mobileDevice && <div className="browser-links" aria-label={t('errors.browserCompatibility.title')}>
-                  <a data-analytics="download-chrome" href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer">Google Chrome <ExternalLink size={14} /></a>
-                  <a data-analytics="download-edge" href="https://www.microsoft.com/edge/download" target="_blank" rel="noopener noreferrer">Microsoft Edge <ExternalLink size={14} /></a>
-                  <a data-analytics="download-brave" href="https://brave.com/download/" target="_blank" rel="noopener noreferrer">Brave <ExternalLink size={14} /></a>
-                </div>}
+                {!mobileDevice && <BrowserLinks />}
               </div>
             </section>
           ) : (<>

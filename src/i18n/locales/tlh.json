@@ -72,7 +72,15 @@
   "errors": {
     "browserCompatibility": {
       "title": "ngeb browser ngoD",
-      "description": "Qo' browser tlhogh Ha'DIbaHpu' 'ej chuqmey (Hoch Google Chrome, Microsoft Edge, Brave) lo'. tlhogh tlhogh ghItlhqa' bIra'."
+      "description": "USB Dalo'meH Web Serial DapoQ. De'wI'Daq Chrome, Edge, Brave ghap chu' yIlo'.",
+      "open": "{{browser}} yIlo' 'ej yIpoSmoH",
+      "copy": "Flasher rarwI' yIvelqa'",
+      "copied": "rarwI' velqa'lu'ta'. browserDaq yIlan.",
+      "manual": "rarwI' yIwIv 'ej yIvelqa'.",
+      "fallback": "Brave Dalo'a'? pagh poS'a'? rarwI' yIvelqa' 'ej browserDaq yIlan.",
+      "paste": "rarwI' yIvelqa' 'ej browserDaq yIlan.",
+      "need": "browser DapoQ'a'?",
+      "download": "{{browser}} yISuq"
     },
     "mobileCompatibility": {
       "title": "De'wI' poQlu'",

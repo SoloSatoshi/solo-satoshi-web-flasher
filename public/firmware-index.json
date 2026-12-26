@@ -8,7 +8,7 @@
     "sourceArchiveUrl": "https://firmware.solosatoshi.com/mujina/nano-3s/v5.3.0/72af3d32a517191dd2fdaf35e508793090caff073a8206c7af3ec0251568a3f3/mujina-a2149169b7d77af02997cc71d6029d542756d39f-source.tar.gz",
     "sourceSha256": "2a798699e4d49263463f026884211ee1c2539843320000b7b4ebe6d5679ce85e"
   },
-  "generatedAt": "2026-12-15T14:09:01.982Z",
+  "generatedAt": "2026-12-16T08:43:05.128Z",
   "sources": [
     {
       "family": "bitaxe",
@@ -3240,5 +3240,5 @@
       "releaseUrl": "https://github.com/WantClue/NerdMiner_v2/commit/22588347597d24969f41ed56fad2641678ad59c1"
     }
   ],
-  "signature": "0kuMlQpOQBh8+3hT/E/bClzcvgTGtm63/RMBWaEgZTvmR3j+pTohAXcb0G+dpYj1sKysM3/1TaqNdrUfnTwyaw=="
+  "signature": "GVgBK2vClySfAhKdeRx6UtB3DjpdAy7go4c2La20POucmqgMilB/lkhMAcGdQEGngUksakQqBnmBz+41KPEStw=="
 }

@@ -72,7 +72,15 @@
   "errors": {
     "browserCompatibility": {
       "title": "This browser cannot connect to your miner",
-      "description": "USB flashing requires Web Serial. Open this page in a current desktop version of Google Chrome, Microsoft Edge, or Brave, then try again."
+      "description": "USB flashing requires Web Serial. Use a current desktop version of Chrome, Edge, or Brave.",
+      "open": "Open in {{browser}}",
+      "copy": "Copy flasher link",
+      "copied": "Link copied. Paste it into the address bar of your browser.",
+      "manual": "Select this link and copy it manually.",
+      "fallback": "If you use Brave or nothing opens, copy the link and paste it into your browser’s address bar.",
+      "paste": "Copy the link and paste it into the address bar of a supported browser.",
+      "need": "Need a browser?",
+      "download": "Download {{browser}}"
     },
     "mobileCompatibility": {
       "title": "Desktop required",

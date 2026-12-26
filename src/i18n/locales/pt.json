@@ -72,7 +72,15 @@
   "errors": {
     "browserCompatibility": {
       "title": "Erro de Compatibilidade do Navegador",
-      "description": "Este aplicativo requer um navegador baseado no Chromium (como Google Chrome, Microsoft Edge ou Brave) para funcionar corretamente. Por favor, mude para um navegador compatível e tente novamente."
+      "description": "A instalação por USB requer Web Serial. Use uma versão atualizada do Chrome, Edge ou Brave para computador.",
+      "open": "Abrir no {{browser}}",
+      "copy": "Copiar link do flasher",
+      "copied": "Link copiado. Cole na barra de endereços do navegador.",
+      "manual": "Selecione o link e copie manualmente.",
+      "fallback": "Usa o Brave ou nada abriu? Copie o link do flasher e cole no navegador.",
+      "paste": "Copie o link e cole na barra de endereços de um navegador compatível.",
+      "need": "Precisa de um navegador?",
+      "download": "Baixar {{browser}}"
     },
     "mobileCompatibility": {
       "title": "É necessário um computador",

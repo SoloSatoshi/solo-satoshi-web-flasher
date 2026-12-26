@@ -72,7 +72,15 @@
   "errors": {
     "browserCompatibility": {
       "title": "Tarayıcı Uyumluluk Hatası",
-      "description": "Bu uygulama, Chromium tabanlı tarayıcı (Google Chrome, Microsoft Edge veya Brave gibi) gerektirir. Lütfen uyumlu bir tarayıcı ile tekrar deneyin."
+      "description": "USB üzerinden yükleme için Web Serial gerekir. Chrome, Edge veya Brave tarayıcısının güncel masaüstü sürümünü kullanın.",
+      "open": "{{browser}} ile aç",
+      "copy": "Yükleme bağlantısını kopyala",
+      "copied": "Bağlantı kopyalandı. Tarayıcınızın adres çubuğuna yapıştırın.",
+      "manual": "Bağlantıyı seçip elle kopyalayın.",
+      "fallback": "Brave mi kullanıyorsunuz veya hiçbir şey açılmadı mı? Bağlantıyı kopyalayıp tarayıcınıza yapıştırın.",
+      "paste": "Bağlantıyı kopyalayıp desteklenen bir tarayıcının adres çubuğuna yapıştırın.",
+      "need": "Tarayıcıya mı ihtiyacınız var?",
+      "download": "{{browser}} indir"
     },
     "mobileCompatibility": {
       "title": "Masaüstü bilgisayar gerekli",
