@@ -138,7 +138,7 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
   const [activeFlashSource, setActiveFlashSource] = useState<FlashSource | null>(null)
   const [customFirmware, setCustomFirmware] = useState<LocalFirmware | null>(null)
   const [customFirmwareError, setCustomFirmwareError] = useState('')
-  const [bootloaderRecovery, setBootloaderRecovery] = useState(false)
+  const [bootloaderRecovery, setBootloaderRecovery] = useState<false | BootloaderConnectionError['stage']>(false)
   const [postFlashStage, setPostFlashStage] = useState<PostFlashStage | null>(null)
   const issueReportRef = useRef<IssueReportHandle>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -288,6 +288,7 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
     )
   const isTouchDisplay = selectedModel === TOUCH_MODEL || selected?.sourceRepository === TOUCH_REPOSITORY
   const betaAvailable = manifest?.sources.some((item) => item.family === family && item.channel === 'beta') ?? false
+  const showRecovery = !!bootloaderRecovery && status.stage === 'error'
   const isBusy = additionalBusy || ['downloading', 'connecting', 'flashing'].includes(status.stage)
   const serialAvailable = supportsWebSerial()
   const mobileDevice = isMobileFlashingDevice(navigator.userAgent, navigator.platform, navigator.maxTouchPoints)
@@ -370,9 +371,9 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
     button?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' })
   }
 
-  async function connectMiner(source: FlashSource) {
+  async function connectMiner(source: FlashSource, reselect = false) {
     if (!serialAvailable || isBusy || operationRef.current !== 'idle') return
-    if (minerPort) {
+    if (minerPort && !reselect) {
       clearMinerSession()
       setPostFlashStage(null)
       setActiveFlashSource(null)
@@ -384,12 +385,17 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
       setActiveFlashSource(source)
       setStatus({ stage: 'connecting', message: copy('chooseUsb'), progress: 0 })
       setMinerPort(await requestMinerPort())
+      if (reselect) {
+        setLogs([])
+        if (bootloaderRecovery !== 'sync') setBootloaderRecovery(false)
+      }
       trackAnalyticsEvent('Connection', 'Completed', source)
       setStatus(initialStatus)
     } catch (error) {
       if (error instanceof DOMException && error.name === 'NotFoundError') {
         trackAnalyticsEvent('Connection', 'Cancelled', source)
-        setStatus(initialStatus)
+        setStatus(reselect ? status : initialStatus)
+        if (reselect) return
         window.requestAnimationFrame(() => connectButtonRef.current?.focus({ preventScroll: true }))
         return
       }
@@ -399,6 +405,23 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
     } finally {
       operationRef.current = 'idle'
     }
+  }
+
+  function connectionMessage(stage: BootloaderConnectionError['stage'], image?: FirmwareImage) {
+    const touch = image && (image.model === TOUCH_MODEL || image.sourceRepository === TOUCH_REPOSITORY)
+    if (stage === 'port' || stage === 'setup') {
+      const message = copy(stage === 'port' ? 'portOpenFailed' : 'setupFailed')
+      return touch ? message + ' ' + copy('touchRecovery') : message
+    }
+    if (touch) return copy('touchRecovery')
+    if (!image) return copy('customRecovery')
+    return copy(bootloaderCopyKeys(image.family).failure)
+  }
+
+  function renderPortChooser(source: FlashSource) {
+    if (!showRecovery || activeFlashSource !== source) return null
+    return <button data-analytics={source === 'official' ? 'verified-reselect' : 'advanced-reselect'} type="button" className="flash-button flash-another-button" disabled={!serialAvailable || isBusy}
+      onClick={() => void connectMiner(source, true)}><RefreshCw size={18} /> {copy('choosePort')}</button>
   }
 
   function selectTool(tool: FlasherTool) {
@@ -450,6 +473,7 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
       flashPhase = 'install'
       await flashFirmware(minerPort, firmware, keepSettings, {
         expectedChip: 'ESP32-S3',
+        probeBeforeReset: bootloaderRecovery === 'sync',
         speedTrial,
         performanceDiagnostics: diagnostics,
         onConnecting: () => {
@@ -494,11 +518,12 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
     } catch (error) {
       if (diagnostics) appendLog(`[PERF] Failed after ${((performance.now() - runStarted) / 1000).toFixed(3)} s in ${flashPhase} phase.`)
       if (error instanceof Error) log.raw(error.message)
-      trackAnalyticsEvent('Flashing', 'Failed', `verified:${error instanceof BootloaderConnectionError ? 'bootloader' : flashPhase}`)
-      const needsBootloader = error instanceof BootloaderConnectionError
-      setBootloaderRecovery(needsBootloader)
-      log.status(copy(needsBootloader ? bootloaderCopyKeys(image.family).failure : 'flashFailed'))
-      setStatus({ stage: 'error', message: copy(needsBootloader ? bootloaderCopyKeys(image.family).failure : 'flashFailed'), progress: 0 })
+      const stage = error instanceof BootloaderConnectionError ? error.stage : false
+      trackAnalyticsEvent('Flashing', 'Failed', `verified:${stage || flashPhase}`)
+      setBootloaderRecovery(stage)
+      const message = stage ? connectionMessage(stage, image) : copy('flashFailed')
+      log.status(message)
+      setStatus({ stage: 'error', message, progress: 0 })
     } finally {
       operationRef.current = 'idle'
     }
@@ -552,6 +577,7 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
     try {
       await flashFirmware(minerPort, customFirmware.bytes, false, {
         expectedChip: 'ESP32-S3',
+        probeBeforeReset: bootloaderRecovery === 'sync',
         performanceDiagnostics: diagnostics,
         onConnecting: () => {
           log.status(copy('connectingDevice'))
@@ -595,11 +621,12 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
     } catch (error) {
       if (diagnostics) appendLog(`[PERF] Failed after ${((performance.now() - runStarted) / 1000).toFixed(3)} s during installation.`)
       if (error instanceof Error) log.raw(error.message)
-      trackAnalyticsEvent('Flashing', 'Failed', `custom:${error instanceof BootloaderConnectionError ? 'bootloader' : 'installation'}`)
-      const needsBootloader = error instanceof BootloaderConnectionError
-      setBootloaderRecovery(needsBootloader)
-      log.status(copy(needsBootloader ? 'bootloaderFailed' : 'flashFailed'))
-      setStatus({ stage: 'error', message: copy(needsBootloader ? 'bootloaderFailed' : 'flashFailed'), progress: 0 })
+      const stage = error instanceof BootloaderConnectionError ? error.stage : false
+      trackAnalyticsEvent('Flashing', 'Failed', `custom:${stage || 'installation'}`)
+      setBootloaderRecovery(stage)
+      const message = stage ? connectionMessage(stage) : copy('flashFailed')
+      log.status(message)
+      setStatus({ stage: 'error', message, progress: 0 })
     } finally {
       operationRef.current = 'idle'
     }
@@ -767,7 +794,7 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
                     <legend>{copy('stepsFamily')}</legend>
                     <div className="family-tabs">
                       {(Object.keys(familyLabels) as FirmwareFamily[]).map((key) => (
-                        <button data-analytics={`family-${key}`} type="button" className={`${familyConfirmed && family === key ? 'active' : ''} family-${key}`} aria-pressed={familyConfirmed && family === key} onClick={() => { const hasPrerelease = manifest?.sources.some((item) => item.family === key && item.channel === 'beta') ?? true; setFamily(key); setFamilyConfirmed(true); setChannel('stable'); setChannelConfirmed(!hasPrerelease); setSelectedModel(''); setSelectedReleaseTag(''); setSelectedBoard(''); setKeepSettings(false); setSettingsAdvanced(false); setStatus(initialStatus); }} disabled={!minerPort || isBusy} key={key}>
+                        <button data-analytics={`family-${key}`} type="button" className={`${familyConfirmed && family === key ? 'active' : ''} family-${key}`} aria-pressed={familyConfirmed && family === key} onClick={() => { const hasPrerelease = manifest?.sources.some((item) => item.family === key && item.channel === 'beta') ?? true; setFamily(key); setFamilyConfirmed(true); setChannel('stable'); setChannelConfirmed(!hasPrerelease); setSelectedModel(''); setSelectedReleaseTag(''); setSelectedBoard(''); setKeepSettings(false); setSettingsAdvanced(false); setBootloaderRecovery(false); setStatus(initialStatus); }} disabled={!minerPort || isBusy} key={key}>
                           <img className="family-wordmark" src={`${import.meta.env.BASE_URL}device-logos/${key}-wordmark.webp`} alt={familyLabels[key]} width="720" height="220" decoding="async" />
                         </button>
                       ))}
@@ -780,8 +807,8 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
                   <fieldset className="field-group">
                     <legend>{copy('stepsChannel')}</legend>
                     <div className="channel-tabs">
-                      <button data-analytics="channel-stable" type="button" className={channelConfirmed && channel === 'stable' ? 'active' : ''} aria-pressed={channelConfirmed && channel === 'stable'} onClick={() => { setChannel('stable'); setChannelConfirmed(true); setSelectedModel(''); setSelectedReleaseTag(''); setSelectedBoard(''); setKeepSettings(false); setSettingsAdvanced(false); setStatus(initialStatus); }} disabled={!familyConfirmed || isBusy}>{copy('latestReleases')} <small>{copy('recommended')}</small></button>
-                      {betaAvailable ? <button data-analytics="channel-beta" type="button" className={channelConfirmed && channel === 'beta' ? 'active beta' : 'beta'} aria-pressed={channelConfirmed && channel === 'beta'} onClick={() => { setChannel('beta'); setChannelConfirmed(true); setSelectedModel(''); setSelectedReleaseTag(''); setSelectedBoard(''); setKeepSettings(false); setSettingsAdvanced(false); setStatus(initialStatus); }} disabled={!familyConfirmed || isBusy}>{copy('prereleases')} <small>{copy('betaReleases')}</small></button> : <button data-analytics="channel-unavailable" type="button" className="unavailable" disabled>{copy('noPrereleases')}</button>}
+                      <button data-analytics="channel-stable" type="button" className={channelConfirmed && channel === 'stable' ? 'active' : ''} aria-pressed={channelConfirmed && channel === 'stable'} onClick={() => { setChannel('stable'); setChannelConfirmed(true); setSelectedModel(''); setSelectedReleaseTag(''); setSelectedBoard(''); setKeepSettings(false); setSettingsAdvanced(false); setBootloaderRecovery(false); setStatus(initialStatus); }} disabled={!familyConfirmed || isBusy}>{copy('latestReleases')} <small>{copy('recommended')}</small></button>
+                      {betaAvailable ? <button data-analytics="channel-beta" type="button" className={channelConfirmed && channel === 'beta' ? 'active beta' : 'beta'} aria-pressed={channelConfirmed && channel === 'beta'} onClick={() => { setChannel('beta'); setChannelConfirmed(true); setSelectedModel(''); setSelectedReleaseTag(''); setSelectedBoard(''); setKeepSettings(false); setSettingsAdvanced(false); setBootloaderRecovery(false); setStatus(initialStatus); }} disabled={!familyConfirmed || isBusy}>{copy('prereleases')} <small>{copy('betaReleases')}</small></button> : <button data-analytics="channel-unavailable" type="button" className="unavailable" disabled>{copy('noPrereleases')}</button>}
                     </div>
                   </fieldset>
                   {channel === 'beta' && <div className="beta-warning"><CircleAlert size={20} /><div><strong>{copy('prereleaseTitle')}</strong><span>{copy('prereleaseWarning')}</span></div></div>}
@@ -797,6 +824,7 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
                         setSelectedReleaseTag('')
                         setKeepSettings(false)
                         setSettingsAdvanced(false)
+                        setBootloaderRecovery(false)
                         setStatus(initialStatus)
                       }} disabled={!manifest || !channelConfirmed || isBusy}>
                         <option value="" disabled>{t('hero.selectDevice')}</option>
@@ -810,7 +838,7 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
                     {family === 'bitaxe' ? (
                       <div className="field-group">
                         <label htmlFor="board">{copy('boardVersion')}</label>
-                        <select data-analytics="board" id="board" value={selectedBoard} onChange={(event) => { setSelectedBoard(event.target.value); setSelectedReleaseTag(''); setKeepSettings(false); setSettingsAdvanced(false); setStatus(initialStatus); }} disabled={!selectedModel || isBusy}>
+                        <select data-analytics="board" id="board" value={selectedBoard} onChange={(event) => { setSelectedBoard(event.target.value); setSelectedReleaseTag(''); setKeepSettings(false); setSettingsAdvanced(false); setBootloaderRecovery(false); setStatus(initialStatus); }} disabled={!selectedModel || isBusy}>
                           <option value="" disabled>{t('hero.selectBoard')}</option>
                           {boardOptions.map((image) => <option value={image.board} key={image.board}>{image.board === TOUCH_BOARD ? copy('touchBoardVersion') : image.board}</option>)}
                         </select>
@@ -824,7 +852,7 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
                     {channel === 'stable' ? (
                       <div className="field-group">
                         <label htmlFor="version">{copy('stepsVersion')}</label>
-                        <select data-analytics="firmware" id="version" value={selectedReleaseTag} onChange={(event) => { setSelectedReleaseTag(event.target.value); setKeepSettings(false); setSettingsAdvanced(false); setStatus(initialStatus); }} disabled={!activeBoard || isBusy}>
+                        <select data-analytics="firmware" id="version" value={selectedReleaseTag} onChange={(event) => { setSelectedReleaseTag(event.target.value); setKeepSettings(false); setSettingsAdvanced(false); setBootloaderRecovery(false); setStatus(initialStatus); }} disabled={!activeBoard || isBusy}>
                           <option value="" disabled>{t('hero.selectFirmware')}</option>
                           {communityBoard ? (
                             <option value={naja1202.releaseTag}>{naja1202.releaseTag}</option>
@@ -854,10 +882,11 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
                   )}
 
                   <div className="flash-actions">
-                    <button data-analytics={bootloaderRecovery && status.stage === 'error' ? 'verified-retry' : 'verified-flash'} className="flash-button" type="button" disabled={!minerPort || !selected || !serialAvailable || isBusy || status.stage === 'complete'} onClick={() => selected && startFlash(selected)}><Usb size={19} /> {isBusy ? t('hero.flashing') : bootloaderRecovery && status.stage === 'error' ? copy('retryFlashing') : isTouchDisplay ? copy('flashTouchFirmware') : t('hero.startFlashing')} <ChevronRight size={18} /></button>
+                    {renderPortChooser('official')}
+                    <button data-analytics={showRecovery ? 'verified-retry' : 'verified-flash'} className="flash-button" type="button" disabled={!minerPort || !selected || !serialAvailable || isBusy || status.stage === 'complete'} onClick={() => selected && startFlash(selected)}><Usb size={19} /> {isBusy ? t('hero.flashing') : showRecovery ? copy('retryFlashing') : isTouchDisplay ? copy('flashTouchFirmware') : t('hero.startFlashing')} <ChevronRight size={18} /></button>
                     {status.stage === 'complete' && activeFlashSource === 'official' && <button data-analytics="flash-another-miner" className="flash-button flash-another-button" type="button" onClick={flashAnotherMiner}><RefreshCw size={18} /> {copy('flashAnotherMiner')}</button>}
                   </div>
-                  <p className="button-note">{!minerPort ? copy('connectToUnlock') : !selected ? copy('completeSelections') : copy(isTouchDisplay ? 'keepTouchConnected' : 'keepConnected')}</p>
+                  {!showRecovery && <p className="button-note">{!minerPort ? copy('connectToUnlock') : !selected ? copy('completeSelections') : copy(isTouchDisplay ? 'keepTouchConnected' : 'keepConnected')}</p>}
                   {usingFallback && <p className="fallback-note">{copy('fallbackManifest')}</p>}
                   {activeFlashSource === 'official' && logs.length > 0 && <details className="logs"><summary data-analytics="update-log">{copy(isDiagnosticOrigin(window.location.origin) ? 'technicalLog' : 'updateLog')}</summary><pre>{logs.join('\n')}</pre></details>}
               </section>
@@ -899,7 +928,8 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
                 </div>
               )}
               <div className="flash-actions">
-                <button data-analytics={bootloaderRecovery && status.stage === 'error' ? 'advanced-retry' : 'advanced-flash'} className="flash-button custom-flash-button" type="button" disabled={!minerPort || !customFirmware || !serialAvailable || isBusy || status.stage === 'complete'} onClick={() => void startCustomFlash()}><Usb size={19} /> {isBusy ? t('hero.flashing') : bootloaderRecovery && status.stage === 'error' ? copy('retryFlashing') : t('hero.startFlashing')} <ChevronRight size={18} /></button>
+                {renderPortChooser('custom')}
+                <button data-analytics={showRecovery ? 'advanced-retry' : 'advanced-flash'} className="flash-button custom-flash-button" type="button" disabled={!minerPort || !customFirmware || !serialAvailable || isBusy || status.stage === 'complete'} onClick={() => void startCustomFlash()}><Usb size={19} /> {isBusy ? t('hero.flashing') : showRecovery ? copy('retryFlashing') : t('hero.startFlashing')} <ChevronRight size={18} /></button>
                 {status.stage === 'complete' && activeFlashSource === 'custom' && <button data-analytics="flash-another-miner" className="flash-button flash-another-button" type="button" onClick={flashAnotherMiner}><RefreshCw size={18} /> {copy('flashAnotherMiner')}</button>}
               </div>
               <p className="button-note">{!minerPort ? copy('customConnectFirst') : copy('customLocalOnly')}</p>

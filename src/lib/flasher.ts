@@ -16,6 +16,7 @@ export type FlashOperation = 'preparing' | 'erasing' | 'writing' | 'finishing' |
 
 interface FlashCallbacks {
   expectedChip?: string
+  probeBeforeReset?: boolean
   speedTrial?: boolean
   performanceDiagnostics?: boolean
   onConnecting: (message: string) => void
@@ -34,12 +35,16 @@ const FAST_TRIAL_BAUD_RATE = 1500000
 const fastTrialDisabled = new WeakSet<SerialPort>()
 const bytesToHex = (bytes: Uint8Array) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
 
+type ConnectionStage = 'port' | 'sync' | 'setup'
+
 export class BootloaderConnectionError extends Error {
+  readonly stage: ConnectionStage
   readonly originalError: unknown
 
-  constructor(originalError: unknown) {
+  constructor(stage: ConnectionStage, originalError: unknown) {
     super(originalError instanceof Error ? originalError.message : 'The miner did not respond in bootloader mode.')
     this.name = 'BootloaderConnectionError'
+    this.stage = stage
     this.originalError = originalError
   }
 }
@@ -82,7 +87,50 @@ export async function flashFirmware(port: SerialPort, firmware: Uint8Array, keep
   }
   const nextPhase = (next: string) => { finishPhase(); phase = next; phaseStarted = performance.now() }
   const { ESPLoader, Transport } = await import('esptool-js')
-  const transport = new Transport(port, false)
+  // Track completed operations rather than guessing from browser-specific error text.
+  class FlashTransport extends Transport {
+    stage: ConnectionStage = 'port'
+    private opened = false
+
+    override async connect(...args: Parameters<Transport['connect']>) {
+      await super.connect(...args)
+      this.opened = true
+      if (this.stage === 'port') this.stage = 'sync'
+    }
+
+    override async disconnect() {
+      if (!this.opened) return
+      await super.disconnect()
+      this.opened = false
+    }
+  }
+  const transport = new FlashTransport(port, false)
+  let probeBeforeReset = callbacks.probeBeforeReset === true
+  class FlashLoader extends ESPLoader {
+    override async sync() {
+      const reply = await super.sync()
+      transport.stage = 'setup'
+      return reply
+    }
+
+    override constructResetSequence(mode: Parameters<InstanceType<typeof ESPLoader>['constructResetSequence']>[0]) {
+      const resets = super.constructResetSequence(mode)
+      if (!probeBeforeReset || !resets.length) return resets
+      // A manual boot may already have succeeded. Try sync once without toggling
+      // the control lines, then let esptool use its normal reset strategies.
+      probeBeforeReset = false
+      const [first, ...rest] = resets
+      let skip = true
+      const manualFirst = {
+        transport,
+        async reset() {
+          if (skip) { skip = false; return }
+          await first.reset()
+        },
+      }
+      return [manualFirst, ...rest]
+    }
+  }
   let operation: FlashOperation | undefined
   const setOperation = (next: FlashOperation) => {
     if (operation !== next) { if (diagnostics) nextPhase(next); callbacks.onOperation?.(next) }
@@ -102,7 +150,7 @@ export async function flashFirmware(port: SerialPort, firmware: Uint8Array, keep
   // Connect at the ROM-safe speed, then let esptool-js negotiate the faster
   // transfer rate. The library automatically returns to the ROM rate when the
   // chip or serial transport does not respond after the switch.
-  const makeLoader = (baudrate: number) => new ESPLoader({ transport, baudrate, romBaudrate: 115200, terminal, debugLogging: false })
+  const makeLoader = (baudrate: number) => new FlashLoader({ transport, baudrate, romBaudrate: 115200, terminal, debugLogging: false })
   let loader = makeLoader(requestedBaud)
   try {
     perf(`ESP firmware speed trial. Requested ${requestedBaud} baud; compressed transfer; device MD5 verification retained.`)
@@ -112,15 +160,17 @@ export async function flashFirmware(port: SerialPort, firmware: Uint8Array, keep
       try {
         chip = await loader.main('default_reset')
       } catch (error) {
-        if (requestedBaud !== FAST_TRIAL_BAUD_RATE) throw error
+        // Both speeds open and sync at 115200. Only retry negotiation after sync.
+        if (requestedBaud !== FAST_TRIAL_BAUD_RATE || transport.stage !== 'setup') throw error
         fastTrialDisabled.add(port)
         perf(`Fast connection unsuccessful. Reconnecting at ${FLASH_BAUD_RATE} baud before any flash writes.`)
         await transport.disconnect()
+        transport.stage = 'port'
         loader = makeLoader(FLASH_BAUD_RATE)
         chip = await loader.main('default_reset')
       }
     } catch (error) {
-      throw new BootloaderConnectionError(error)
+      throw new BootloaderConnectionError(transport.stage, error)
     }
     if (callbacks.expectedChip && loader.chip.CHIP_NAME.toUpperCase() !== callbacks.expectedChip.toUpperCase()) {
       throw new IncompatibleChipError(loader.chip.CHIP_NAME, callbacks.expectedChip)
