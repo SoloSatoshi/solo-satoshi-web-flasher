@@ -29,6 +29,8 @@ html, body {
 
 .seo-fallback header img { border-radius: 12px; }
 .seo-fallback header p { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.seo-fallback header span { white-space: nowrap; }
+.seo-fallback header sup { font-size: .72em; line-height: 0; letter-spacing: normal; vertical-align: super; }
 .seo-fallback article { padding-top: 50px; }
 .seo-fallback h1, .seo-fallback h2 { font-family: Georgia, serif; line-height: 1.08; }
 .seo-fallback h1 { margin: 0 0 24px; font-size: clamp(44px, 8vw, 76px); letter-spacing: -.045em; }

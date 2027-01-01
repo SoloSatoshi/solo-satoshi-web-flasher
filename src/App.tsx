@@ -672,7 +672,7 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
       <header className="topbar">
         <a data-analytics="store-home" className="brand" href="https://www.solosatoshi.com" target="_blank" rel="noopener noreferrer" aria-label={copy('homeNewTab')}>
           <img className="brand-logo" src={`${import.meta.env.BASE_URL}solo-satoshi-logo.webp`} alt="" width="34" height="34" />
-          <span className="brand-name">SOLO SATOSHI</span>
+          <span className="brand-name" translate="no">SOLO SATOSHI<sup aria-hidden="true">®</sup></span>
         </a>
         <nav className="desktop-nav" aria-label={copy('pageNavigation')}>
           <div className="shop-menu" ref={shopMenuRef}>
@@ -1015,8 +1015,8 @@ function App({ additionalTool }: { additionalTool?: AdditionalTool }) {
 
       <footer className="site-footer">
         <div className="footer-row">
-          <a data-analytics="store-home" className="brand footer-brand" href="https://www.solosatoshi.com" target="_blank" rel="noopener noreferrer" aria-label={copy('homeNewTab')}><img className="brand-logo" src={`${import.meta.env.BASE_URL}solo-satoshi-logo.webp`} alt="" width="34" height="34" /><span className="brand-name">SOLO SATOSHI</span></a>
-          <span className="footer-copyright">{copy('rights')}</span>
+          <a data-analytics="store-home" className="brand footer-brand" href="https://www.solosatoshi.com" target="_blank" rel="noopener noreferrer" aria-label={copy('homeNewTab')}><img className="brand-logo" src={`${import.meta.env.BASE_URL}solo-satoshi-logo.webp`} alt="" width="34" height="34" /><span className="brand-name" translate="no">SOLO SATOSHI<sup aria-hidden="true">®</sup></span></a>
+          <span className="footer-copyright">Solo Satoshi® © {new Date().getUTCFullYear()}. {copy('rights')}</span>
           <nav className="social-links" aria-label={copy('socialLabel')}>
             {socialLinks.map(({ label, href, icon }) => (
               <a data-analytics={`social-${label}`} href={href} target="_blank" rel="me noopener noreferrer" aria-label={`${label} (${copy('opensNewTab')})`} title={label} key={label}>
